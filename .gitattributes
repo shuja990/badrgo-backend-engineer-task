@@ -1,0 +1,13 @@
+# Normalise line endings so the repo stays LF regardless of contributor OS.
+* text=auto eol=lf
+
+# Files that must keep LF for the Linux containers to execute them.
+*.sh text eol=lf
+Dockerfile text eol=lf
+
+# Binary assets — never diff or convert.
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.pdf binary

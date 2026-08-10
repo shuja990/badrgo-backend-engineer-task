@@ -1,0 +1,21 @@
+{
+  "name": "badrgo-wallet-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mini Operations Wallet Portal — NestJS + PostgreSQL API with a Next.js operations UI",
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "dev:backend": "npm --prefix backend run start:dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "migration:run": "npm --prefix backend run migration:run",
+    "seed": "npm --prefix backend run seed",
+    "test": "npm --prefix backend run test",
+    "test:e2e": "npm --prefix backend run test:e2e",
+    "lint": "npm --prefix backend run lint && npm --prefix frontend run lint",
+    "format": "npm --prefix backend run format && npm --prefix frontend run format"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
