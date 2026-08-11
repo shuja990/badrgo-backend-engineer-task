@@ -1,28 +1,16 @@
-import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
-import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { configureApp } from './common/configure-app';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const configService = app.get(ConfigService);
 
-  // Every request body is validated against its DTO before a controller runs.
-  // `forbidNonWhitelisted` rejects unknown fields outright rather than ignoring
-  // them, so a typo like `ammount` fails loudly instead of moving zero money.
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-      transformOptions: { enableImplicitConversion: false },
-    }),
-  );
-
-  // One error shape for every failure, so clients never have to guess.
-  app.useGlobalFilters(new AllExceptionsFilter());
+  // Same pipes and filters the end-to-end tests use, so tests exercise the
+  // API that actually ships.
+  configureApp(app);
 
   const corsOrigins = configService
     .get<string>('CORS_ORIGINS', 'http://localhost:3000')
