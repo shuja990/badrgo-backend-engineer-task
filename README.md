@@ -503,20 +503,26 @@ Honest list of what is *not* in scope here:
 - **Reports aggregate on demand.** Fine at this size; see the scaling notes above.
 - **Light theme only**, deliberately, rather than a half-finished dark mode.
 - **Rate limiting, request tracing and structured JSON logging** are not configured.
-- **`Docker Compose has not been executed on the author's machine`** — see the note below.
 
-### Verification status — what was and was not actually run
+### Verification status — what was actually run
 
-Stated plainly, because the difference matters:
+Stated explicitly, because "it should work" and "I ran it" are different claims:
 
-- **Verified by running it:** all API endpoints exercised over HTTP; the negative-balance and
-  duplicate-`referenceId` constraints tested by attempting the violations directly in PostgreSQL;
-  26 unit + 7 e2e tests passing; concurrency proven with ten parallel debits; every UI page
-  screenshotted at desktop and mobile widths with a clean browser console.
-- **Not verified by running it:** `docker compose up`. Docker Desktop was not installed on the
-  development machine in time. The Compose file and both Dockerfiles are written carefully and
-  reviewed by inspection, but they have not been executed. If anything in the container setup
-  misbehaves, that is where to look first — Option B above is the fully exercised path.
+- **`docker compose up --build` from a clean state**: all three containers build and start, `db`
+  and `api` report healthy, migrations apply automatically on boot, and the seed script runs
+  through the container. The portal at `localhost:3000` renders live data served by the API
+  container, with a clean browser console.
+- **All API endpoints** exercised over HTTP, against both a local run and the containerised stack.
+  Swagger serves 9 documented paths at `/docs`.
+- **The negative-balance and duplicate-`referenceId` constraints** tested by attempting the
+  violations directly in PostgreSQL — both are rejected by the database itself.
+- **Concurrency**: ten parallel debits against a 50.00 balance produce exactly five successes and a
+  final balance of `0.00`, verified against both the local and containerised stacks.
+- **26 unit + 7 e2e tests** passing; both packages lint clean.
+- **Every UI page** screenshotted at desktop (1440px) and mobile (390px) widths and reviewed.
+
+One caveat worth stating: the containers were verified on Windows with Docker Desktop and the WSL2
+backend. They have not been run on Linux or macOS, though nothing in the setup is platform-specific.
 
 ---
 
