@@ -5,6 +5,7 @@ import { buildDatabaseOptions } from './config/database.config';
 import { envValidationSchema } from './config/env.validation';
 import { HealthController } from './health/health.controller';
 import { UsersModule } from './users/users.module';
+import { WalletsModule } from './wallets/wallets.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { UsersModule } from './users/users.module';
       }),
     }),
     UsersModule,
+    WalletsModule,
   ],
   controllers: [HealthController],
 })
