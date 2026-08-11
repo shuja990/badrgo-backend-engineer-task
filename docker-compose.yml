@@ -1,0 +1,74 @@
+# Local stack: PostgreSQL, the NestJS API and the Next.js portal.
+#
+#   cp .env.example .env
+#   docker compose up --build
+#
+# Then: portal http://localhost:3000 · API docs http://localhost:4000/docs
+#
+# To load demo data once the stack is healthy:
+#   docker compose exec api node dist/database/seeds/seed.js
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: badrgo-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-badrgo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-badrgo_local_password}
+      POSTGRES_DB: ${POSTGRES_DB:-badrgo}
+    ports:
+      # If you already run PostgreSQL on the host, set POSTGRES_PORT=5433 in
+      # .env — only this host-side mapping changes, the API still uses 5432.
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # The API waits for this, so it never starts against a database that is
+      # still initialising and dies on its first connection attempt.
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-badrgo} -d ${POSTGRES_DB:-badrgo}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  api:
+    build:
+      context: ./backend
+    container_name: badrgo-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 4000
+      # `db` is the compose service name, resolved on the internal network.
+      DATABASE_HOST: db
+      DATABASE_PORT: 5432
+      DATABASE_USER: ${POSTGRES_USER:-badrgo}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-badrgo_local_password}
+      DATABASE_NAME: ${POSTGRES_DB:-badrgo}
+      # Applied on boot so `docker compose up` is genuinely a single step.
+      DATABASE_RUN_MIGRATIONS_ON_BOOT: 'true'
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+    ports:
+      - '${API_PORT:-4000}:4000'
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        # Inlined into the browser bundle at build time. It must be an address
+        # the user's browser can reach, so it is localhost — not `http://api`,
+        # which only resolves inside the compose network.
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:4000}
+    container_name: badrgo-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - '${WEB_PORT:-3000}:3000'
+
+volumes:
+  postgres-data:
