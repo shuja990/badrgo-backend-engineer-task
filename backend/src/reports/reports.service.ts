@@ -1,7 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
-import { DailySummaryResponseDto, DailySummaryRowDto } from './dto/daily-summary.dto';
+import {
+  DailySummaryResponseDto,
+  DailySummaryRowDto,
+  DailySummaryTotalsDto,
+} from './dto/daily-summary.dto';
 import { OverviewResponseDto } from './dto/overview.dto';
 import { ReportQueryDto } from './dto/report-query.dto';
 import { formatMinorUnitsToDecimal } from '../common/money/money';
@@ -70,7 +74,36 @@ export class ReportsService {
       from: this.toDateString(from),
       to: this.toDateString(to),
       days: rows.map((row) => this.toDailySummaryRow(row, currency)),
+      totals: this.sumPeriod(rows, currency),
       availableCurrencies,
+    };
+  }
+
+  /**
+   * Adds up the period in BigInt minor units.
+   *
+   * Done here rather than in each client because the number of minor-unit
+   * digits depends on the currency; a client summing the formatted daily
+   * strings would have to duplicate that rule and would get three-decimal
+   * currencies such as KWD wrong.
+   */
+  private sumPeriod(rows: DailySummaryRow[], currency: string): DailySummaryTotalsDto {
+    const totals = rows.reduce(
+      (accumulator, row) => ({
+        credits: accumulator.credits + BigInt(row.total_credits_minor),
+        debits: accumulator.debits + BigInt(row.total_debits_minor),
+        transactionCount: accumulator.transactionCount + Number(row.transaction_count),
+        failedCount: accumulator.failedCount + Number(row.failed_count),
+      }),
+      { credits: 0n, debits: 0n, transactionCount: 0, failedCount: 0 },
+    );
+
+    return {
+      totalCredits: formatMinorUnitsToDecimal(totals.credits, currency),
+      totalDebits: formatMinorUnitsToDecimal(totals.debits, currency),
+      netChange: formatMinorUnitsToDecimal(totals.credits - totals.debits, currency),
+      transactionCount: totals.transactionCount,
+      failedCount: totals.failedCount,
     };
   }
 

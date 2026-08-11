@@ -90,11 +90,21 @@ export interface DailySummaryRow {
   activeWallets: number;
 }
 
+export interface DailySummaryTotals {
+  totalCredits: string;
+  totalDebits: string;
+  netChange: string;
+  transactionCount: number;
+  failedCount: number;
+}
+
 export interface DailySummary {
   currency: string;
   from: string;
   to: string;
   days: DailySummaryRow[];
+  /** Period totals computed by the API, so no client re-derives them. */
+  totals: DailySummaryTotals;
   availableCurrencies: string[];
 }
 

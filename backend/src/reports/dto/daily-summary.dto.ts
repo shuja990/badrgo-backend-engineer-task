@@ -26,6 +26,31 @@ export class DailySummaryRowDto {
   activeWallets: number;
 }
 
+/**
+ * Totals for the whole requested period.
+ *
+ * Returned by the API rather than summed by each client: the minor-unit
+ * exponent varies by currency, so a client adding the daily figures would have
+ * to reimplement that rule and would get three-decimal currencies wrong. One
+ * source of truth for the arithmetic, on the side that already owns it.
+ */
+export class DailySummaryTotalsDto {
+  @ApiProperty({ example: '450000.00' })
+  totalCredits: string;
+
+  @ApiProperty({ example: '127505.00' })
+  totalDebits: string;
+
+  @ApiProperty({ example: '322495.00' })
+  netChange: string;
+
+  @ApiProperty({ example: 370 })
+  transactionCount: number;
+
+  @ApiProperty({ example: 12 })
+  failedCount: number;
+}
+
 export class DailySummaryResponseDto {
   @ApiProperty({ example: 'PKR' })
   currency: string;
@@ -38,6 +63,9 @@ export class DailySummaryResponseDto {
 
   @ApiProperty({ type: [DailySummaryRowDto], description: 'Newest day first' })
   days: DailySummaryRowDto[];
+
+  @ApiProperty({ type: DailySummaryTotalsDto, description: 'Totals across the whole period' })
+  totals: DailySummaryTotalsDto;
 
   @ApiProperty({
     type: [String],
