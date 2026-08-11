@@ -29,12 +29,42 @@ interface SeedUser {
 }
 
 const SEED_USERS: SeedUser[] = [
-  { name: 'Ayesha Khan', phone: '+923001110001', email: 'ayesha.khan@example.com', currencies: ['PKR', 'USD'] },
-  { name: 'Bilal Ahmed', phone: '+923001110002', email: 'bilal.ahmed@example.com', currencies: ['PKR'] },
-  { name: 'Fatima Noor', phone: '+923001110003', email: 'fatima.noor@example.com', currencies: ['PKR'] },
-  { name: 'Hamza Sheikh', phone: '+923001110004', email: 'hamza.sheikh@example.com', currencies: ['PKR'] },
-  { name: 'Zainab Malik', phone: '+923001110005', email: 'zainab.malik@example.com', currencies: ['PKR'] },
-  { name: 'Usman Tariq', phone: '+923001110006', email: 'usman.tariq@example.com', currencies: ['PKR'] },
+  {
+    name: 'Ayesha Khan',
+    phone: '+923001110001',
+    email: 'ayesha.khan@example.com',
+    currencies: ['PKR', 'USD'],
+  },
+  {
+    name: 'Bilal Ahmed',
+    phone: '+923001110002',
+    email: 'bilal.ahmed@example.com',
+    currencies: ['PKR'],
+  },
+  {
+    name: 'Fatima Noor',
+    phone: '+923001110003',
+    email: 'fatima.noor@example.com',
+    currencies: ['PKR'],
+  },
+  {
+    name: 'Hamza Sheikh',
+    phone: '+923001110004',
+    email: 'hamza.sheikh@example.com',
+    currencies: ['PKR'],
+  },
+  {
+    name: 'Zainab Malik',
+    phone: '+923001110005',
+    email: 'zainab.malik@example.com',
+    currencies: ['PKR'],
+  },
+  {
+    name: 'Usman Tariq',
+    phone: '+923001110006',
+    email: 'usman.tariq@example.com',
+    currencies: ['PKR'],
+  },
 ];
 
 async function seed(): Promise<void> {
@@ -146,7 +176,9 @@ async function seed(): Promise<void> {
     console.log('\nSeed complete:');
     console.log(`  users        : ${summary.users}`);
     console.log(`  wallets      : ${summary.wallets} (1 frozen, to exercise the UI state)`);
-    console.log(`  transactions : ${summary.transactions} (${completedCount} completed, ${failedCount} failed)`);
+    console.log(
+      `  transactions : ${summary.transactions} (${completedCount} completed, ${failedCount} failed)`,
+    );
     console.log(`  history      : ${DAYS_OF_HISTORY} days`);
   } finally {
     await applicationContext.close();

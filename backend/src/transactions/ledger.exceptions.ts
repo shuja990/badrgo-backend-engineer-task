@@ -42,7 +42,13 @@ export class LedgerRejectionException extends HttpException {
 }
 
 export class InsufficientFundsException extends LedgerRejectionException {
-  constructor(available: string, requested: string, currency: string, transactionId?: string, replay = false) {
+  constructor(
+    available: string,
+    requested: string,
+    currency: string,
+    transactionId?: string,
+    replay = false,
+  ) {
     super(
       LedgerErrorCode.INSUFFICIENT_FUNDS,
       `Insufficient funds: balance is ${available} ${currency} but ${requested} ${currency} was requested`,

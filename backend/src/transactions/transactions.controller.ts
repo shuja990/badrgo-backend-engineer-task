@@ -85,7 +85,8 @@ export class TransactionsController {
   @Get('transactions')
   @ApiOperation({
     summary: 'List a wallet’s transactions, newest first',
-    description: 'Filterable by type, status and date range. Use status=FAILED to review ' +
+    description:
+      'Filterable by type, status and date range. Use status=FAILED to review ' +
       'rejected attempts.',
   })
   @ApiParam({ name: 'walletId', format: 'uuid' })

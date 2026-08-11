@@ -1,9 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import {
-  formatMinorUnitsToDecimal,
-  getMinorUnitDigits,
-  parseDecimalToMinorUnits,
-} from './money';
+import { formatMinorUnitsToDecimal, getMinorUnitDigits, parseDecimalToMinorUnits } from './money';
 
 describe('money', () => {
   describe('parseDecimalToMinorUnits', () => {

@@ -193,7 +193,10 @@ export class ReportsService {
    * Picks the currency to report on: the caller's choice, otherwise the one
    * with the most wallets, otherwise PKR so an empty system still renders.
    */
-  private async resolveCurrency(requested: string | undefined, available: string[]): Promise<string> {
+  private async resolveCurrency(
+    requested: string | undefined,
+    available: string[],
+  ): Promise<string> {
     if (requested) {
       return requested;
     }

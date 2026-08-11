@@ -99,7 +99,16 @@ export class AllExceptionsFilter implements ExceptionFilter {
       return { statusCode, code: this.codeForStatus(statusCode), message: response };
     }
 
-    const { message, error, statusCode: _ignored, ...rest } = response as Record<string, unknown>;
+    // The body's own statusCode is pulled out and discarded so that the value
+    // from getStatus() above wins, rather than being overwritten by the copy
+    // carried inside a domain exception's payload.
+    const {
+      message,
+      error,
+      statusCode: bodyStatusCode,
+      ...rest
+    } = response as Record<string, unknown>;
+    void bodyStatusCode;
 
     // The global ValidationPipe reports one message per failed constraint.
     const details = Array.isArray(message) ? (message as string[]) : undefined;

@@ -20,20 +20,26 @@ export class HealthController {
     },
   })
   async check() {
-    // A trivial query proves the pool can actually reach PostgreSQL; reporting
-    // "ok" purely because the process is running would hide a dead database.
-    let database = 'disconnected';
-    try {
-      await this.dataSource.query('SELECT 1');
-      database = 'connected';
-    } catch {
-      database = 'disconnected';
-    }
+    const isConnected = await this.canReachDatabase();
 
     return {
-      status: database === 'connected' ? 'ok' : 'degraded',
-      database,
+      status: isConnected ? 'ok' : 'degraded',
+      database: isConnected ? 'connected' : 'disconnected',
       timestamp: new Date().toISOString(),
     };
+  }
+
+  /**
+   * A trivial query proves the pool can actually reach PostgreSQL. Reporting
+   * "ok" purely because the Node process is running would let a container pass
+   * its healthcheck while the database behind it is unreachable.
+   */
+  private async canReachDatabase(): Promise<boolean> {
+    try {
+      await this.dataSource.query('SELECT 1');
+      return true;
+    } catch {
+      return false;
+    }
   }
 }

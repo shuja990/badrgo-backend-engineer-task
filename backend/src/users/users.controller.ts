@@ -32,9 +32,9 @@ export class UsersController {
   @Get()
   @ApiOperation({ summary: 'List users, newest first' })
   @ApiPaginatedResponse(UserResponseDto, 'Paginated users')
-  async findAll(@Query() paginationQuery: PaginationQueryDto): Promise<
-    PaginatedResult<UserResponseDto>
-  > {
+  async findAll(
+    @Query() paginationQuery: PaginationQueryDto,
+  ): Promise<PaginatedResult<UserResponseDto>> {
     const result = await this.usersService.findAll(paginationQuery.page, paginationQuery.limit);
     return { data: result.data.map(UserResponseDto.fromEntity), meta: result.meta };
   }

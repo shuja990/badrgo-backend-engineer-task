@@ -28,7 +28,14 @@ export default tseslint.config(
     rules: {
       // Decorator-heavy Nest code legitimately uses `any` at framework boundaries.
       '@typescript-eslint/no-explicit-any': 'warn',
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          argsIgnorePattern: '^_',
+          // Allows the "omit a key" idiom: `const { statusCode, ...rest } = body`.
+          ignoreRestSiblings: true,
+        },
+      ],
       '@typescript-eslint/explicit-function-return-type': 'off',
     },
   },
