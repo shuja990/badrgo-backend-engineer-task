@@ -6,6 +6,7 @@ import { envValidationSchema } from './config/env.validation';
 import { HealthController } from './health/health.controller';
 import { UsersModule } from './users/users.module';
 import { WalletsModule } from './wallets/wallets.module';
+import { TransactionsModule } from './transactions/transactions.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { WalletsModule } from './wallets/wallets.module';
     }),
     UsersModule,
     WalletsModule,
+    TransactionsModule,
   ],
   controllers: [HealthController],
 })
