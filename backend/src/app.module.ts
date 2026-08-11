@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { buildDatabaseOptions } from './config/database.config';
 import { envValidationSchema } from './config/env.validation';
 import { HealthController } from './health/health.controller';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { HealthController } from './health/health.controller';
         migrationsRun: configService.get<boolean>('DATABASE_RUN_MIGRATIONS_ON_BOOT') ?? false,
       }),
     }),
+    UsersModule,
   ],
   controllers: [HealthController],
 })
